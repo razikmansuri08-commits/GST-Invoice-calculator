@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Invoice & GST Calculator</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- LEFT PANEL: INPUT SECTION -->
+        <section class="input-panel">
+            <h1>📋 Invoice Generator</h1>
+            
+            <!-- SELLER DETAILS -->
+            <div class="form-group">
+                <h2>Seller Details</h2>
+                <input type="text" id="sellerName" placeholder="Business Name" class="input-field">
+                <input type="text" id="sellerAddress" placeholder="Full Address" class="input-field">
+                <input type="text" id="sellerGSTIN" placeholder="GSTIN (e.g., 27AABCT1234F1Z5)" class="input-field">
+                <select id="sellerState" class="input-field">
+                    <option value="">Select Seller State</option>
+                    <option value="DL">Delhi</option>
+                    <option value="MH">Maharashtra</option>
+                    <option value="KA">Karnataka</option>
+                    <option value="TN">Tamil Nadu</option>
+                    <option value="UP">Uttar Pradesh</option>
+                    <option value="GJ">Gujarat</option>
+                </select>
+            </div>
+
+            <!-- BUYER DETAILS -->
+            <div class="form-group">
+                <h2>Buyer Details</h2>
+                <input type="text" id="buyerName" placeholder="Customer Name" class="input-field">
+                <input type="text" id="buyerAddress" placeholder="Full Address" class="input-field">
+                <input type="text" id="buyerGSTIN" placeholder="GSTIN (Optional)" class="input-field">
+                <select id="buyerState" class="input-field">
+                    <option value="">Select Buyer State</option>
+                    <option value="DL">Delhi</option>
+                    <option value="MH">Maharashtra</option>
+                    <option value="KA">Karnataka</option>
+                    <option value="TN">Tamil Nadu</option>
+                    <option value="UP">Uttar Pradesh</option>
+                    <option value="GJ">Gujarat</option>
+                </select>
+            </div>
+
+            <!-- INVOICE META -->
+            <div class="form-group">
+                <h2>Invoice Details</h2>
+                <input type="text" id="invoiceNumber" placeholder="Invoice Number" class="input-field">
+                <input type="date" id="invoiceDate" class="input-field">
+                <input type="date" id="dueDate" class="input-field">
+            </div>
+
+            <!-- ITEMS TABLE -->
+            <div class="form-group">
+                <h2>Line Items
+                    <button id="addItemBtn" class="btn btn-small">+ Add Item</button>
+                </h2>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Qty</th>
+                            <th>Unit Price (₹)</th>
+                            <th>GST Rate (%)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsTableBody">
+                        <!-- Items will be dynamically added here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- DISCOUNT & ADJUSTMENTS -->
+            <div class="form-group">
+                <h2>Adjustments</h2>
+                <div class="adjustment-row">
+                    <label>Discount Type:</label>
+                    <select id="discountType" class="input-field">
+                        <option value="percentage">Percentage (%)</option>
+                        <option value="flat">Flat (₹)</option>
+                    </select>
+                </div>
+                <div class="adjustment-row">
+                    <label>Discount Amount:</label>
+                    <input type="number" id="discountAmount" placeholder="0" class="input-field" min="0">
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: INVOICE PREVIEW & SUMMARY -->
+        <section class="preview-panel">
+            <!-- THEME SELECTOR -->
+            <div class="theme-selector">
+                <label>Theme:</label>
+                <button class="theme-btn active" data-theme="light">☀️ Light</button>
+                <button class="theme-btn" data-theme="dark">🌙 Dark</button>
+                <button class="theme-btn" data-theme="mint">🌿 Mint</button>
+                <button class="theme-btn" data-theme="slate">🎯 Slate</button>
+            </div>
+
+            <!-- INVOICE PREVIEW (A4 Format) -->
+            <div class="invoice-preview" id="invoicePreview">
+                <div class="invoice-container">
+                    <!-- Header -->
+                    <div class="invoice-header">
+                        <div class="seller-info">
+                            <h3 id="previewSellerName">Your Business Name</h3>
+                            <p id="previewSellerAddress">Address</p>
+                            <p id="previewSellerGSTIN">GSTIN: XXXXXXXXXXXXXXXX</p>
+                        </div>
+                        <div class="invoice-meta">
+                            <h2>INVOICE</h2>
+                            <p><strong>Invoice #:</strong> <span id="previewInvoiceNumber">-</span></p>
+                            <p><strong>Date:</strong> <span id="previewInvoiceDate">-</span></p>
+                            <p><strong>Due Date:</strong> <span id="previewDueDate">-</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Buyer Info -->
+                    <div class="invoice-buyer">
+                        <h4>Bill To:</h4>
+                        <p id="previewBuyerName"><strong>-</strong></p>
+                        <p id="previewBuyerAddress">-</p>
+                        <p id="previewBuyerGSTIN">-</p>
+                    </div>
+
+                    <!-- Items Table -->
+                    <table class="invoice-items-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Taxable Amount</th>
+                                <th>GST Rate</th>
+                                <th>GST Amount</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceItemsBody">
+                            <!-- Items will be rendered here -->
+                        </tbody>
+                    </table>
+
+                    <!-- Summary -->
+                    <div class="invoice-summary">
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span id="summarySubtotal">₹0.00</span>
+                        </div>
+                        <div class="summary-row" id="discountRow" style="display:none;">
+                            <span>Discount:</span>
+                            <span id="summaryDiscount">-₹0.00</span>
+                        </div>
+                        <div class="summary-row" id="cgstRow" style="display:none;">
+                            <span>CGST (9%):</span>
+                            <span id="summaryCGST">₹0.00</span>
+                        </div>
+                        <div class="summary-row" id="sgstRow" style="display:none;">
+                            <span>SGST (9%):</span>
+                            <span id="summarySGST">₹0.00</span>
+                        </div>
+                        <div class="summary-row" id="igstRow" style="display:none;">
+                            <span>IGST (18%):</span>
+                            <span id="summaryIGST">₹0.00</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Grand Total:</span>
+                            <span id="summaryTotal">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="invoice-footer">
+                        <p><em>Thank you for your business!</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-buttons">
+                <button id="printBtn" class="btn btn-primary">🖨️ Print / Download PDF</button>
+                <button id="resetBtn" class="btn btn-secondary">🔄 Reset Form</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- FOOTER with User Info & Required Button -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <div class="user-info">
+                <p><strong>Created by:</strong> Razik Mansuri</p>
+                <p><strong>Email:</strong> razikmansuri08@gmail.com</p>
+            </div>
+            <a href="https://digitalheroesco.com" target="_blank" class="btn btn-hero">
+                Built for Digital Heroes
+            </a>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
